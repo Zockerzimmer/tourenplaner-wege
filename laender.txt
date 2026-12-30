@@ -1,0 +1,15 @@
+europe/liechtenstein europe/slovenia
+europe/austria
+europe/switzerland
+europe/germany/baden-wuerttemberg europe/germany/saarland
+europe/germany/bayern
+europe/germany/hessen europe/germany/rheinland-pfalz
+europe/germany/nordrhein-westfalen
+europe/germany/niedersachsen europe/germany/hamburg
+europe/germany/schleswig-holstein europe/germany/mecklenburg-vorpommern
+europe/germany/brandenburg europe/germany/sachsen-anhalt
+europe/germany/sachsen europe/germany/thueringen
+europe/italy/nord-est
+europe/italy/nord-ovest
+europe/italy/centro
+europe/italy/sud europe/italy/isole

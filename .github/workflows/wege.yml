@@ -1,0 +1,63 @@
+name: Wegkarten bauen
+on:
+  schedule:
+    - cron: '43 2 9 * *' # am 9. jedes Monats
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: wege
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: { teile: '${{ steps.t.outputs.teile }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - id: t
+        run: echo "teile=$(jq -Rcn '[inputs|select(length>0)]' laender.txt)" >> "$GITHUB_OUTPUT"
+  lesen:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      max-parallel: 2 # Geofabrik nicht mit vielen Abrufen gleichzeitig belasten
+      matrix: { gebiet: '${{ fromJSON(needs.plan.outputs.teile) }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - env: { GEBIET: '${{ matrix.gebiet }}' }
+        run: bash lesen.sh $GEBIET
+      - uses: actions/upload-artifact@v4
+        with: { name: 'teil-${{ strategy.job-index }}', path: wege/teil, retention-days: 2, overwrite: true }
+  packen:
+    needs: lesen
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      matrix: { nr: [0, 1, 2, 3, 4, 5, 6, 7] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'teil-*', path: wege/teil, merge-multiple: true }
+      - env: { NR: '${{ matrix.nr }}' }
+        run: bash packen.sh "$NR" 8 && rm -f wege/aus/index.json
+      - uses: actions/upload-artifact@v4
+        with: { name: 'aus-${{ matrix.nr }}', path: wege/aus, retention-days: 2, overwrite: true }
+  veroeffentlichen:
+    needs: packen
+    runs-on: ubuntu-latest
+    permissions: { contents: read, pages: write, id-token: write }
+    environment: { name: github-pages, url: '${{ steps.p.outputs.page_url }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'aus-*', path: wege/aus, merge-multiple: true }
+      - run: node fertig.js 280
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: wege/aus }
+      - id: p
+        uses: actions/deploy-pages@v4
