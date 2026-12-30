@@ -19,6 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 120
     strategy:
+      fail-fast: false # ein gescheiterter Teil laesst sich einzeln wiederholen
       max-parallel: 2 # Geofabrik nicht mit vielen Abrufen gleichzeitig belasten
       matrix: { gebiet: '${{ fromJSON(needs.plan.outputs.teile) }}' }
     steps:
