@@ -48,7 +48,7 @@ jobs:
   veroeffentlichen:
     needs: packen
     runs-on: ubuntu-latest
-    permissions: { contents: read, pages: write, id-token: write }
+    permissions: { contents: write, pages: write, id-token: write }
     environment: { name: github-pages, url: '${{ steps.p.outputs.page_url }}' }
     steps:
       - uses: actions/checkout@v4
@@ -61,3 +61,8 @@ jobs:
         with: { path: wege/aus }
       - id: p
         uses: actions/deploy-pages@v4
+      # Der Stand wird festgehalten. Ohne Aenderungen im Projekt schaltet GitHub den Zeitplan nach 60 Tagen ab
+      - run: |
+          cp wege/aus/index.json stand.json; date +%F > stand.txt
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add stand.json stand.txt; git commit -qm "Kartenstand $(date +%F)"; git push -q
