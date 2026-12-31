@@ -59,9 +59,10 @@ jobs:
         with: { pattern: 'aus-*', path: wege/aus, merge-multiple: true }
       - run: node fertig.js 280
       - uses: actions/upload-pages-artifact@v3
-        with: { path: wege/aus }
+        with: { path: wege/aus, name: 'seite-${{ github.run_attempt }}' } # eigener Name je Wiederholung, sonst lehnt Pages ab
       - id: p
         uses: actions/deploy-pages@v4
+        with: { artifact_name: 'seite-${{ github.run_attempt }}' }
       # Der Stand wird festgehalten. Ohne Aenderungen im Projekt schaltet GitHub den Zeitplan nach 60 Tagen ab
       - run: |
           cp wege/aus/index.json stand.json; date +%F > stand.txt
