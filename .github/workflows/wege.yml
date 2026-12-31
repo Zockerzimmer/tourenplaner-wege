@@ -67,4 +67,4 @@ jobs:
       - run: |
           cp wege/aus/index.json stand.json; date +%F > stand.txt
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add stand.json stand.txt; git commit -qm "Kartenstand $(date +%F)"; git push -q
+          git add stand.json stand.txt; git diff --cached --quiet || { git commit -qm "Kartenstand $(date +%F)"; git push -q; }
