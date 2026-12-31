@@ -12,5 +12,5 @@ for p in "$@"; do n=$(basename "$p"); ok=
    fi; echo "$n: neuer Versuch in $w s"; sleep $w; done
   [ -n "$ok" ] || { echo "FEHLER: $n laesst sich nicht vollstaendig laden"; exit 1; }
  fi
- node --max-old-space-size=12000 wege/lesen.js "$n" "pbf/$n.osm.pbf"; [ -n "${BEHALTEN:-}" ] || rm -f "pbf/$n.osm.pbf"
+ node --max-old-space-size=12000 wege/lesen.js "$n" "pbf/$n.osm.pbf"; node --max-old-space-size=12000 wege/wm_lesen.js "$n" "pbf/$n.osm.pbf"; [ -n "${BEHALTEN:-}" ] || rm -f "pbf/$n.osm.pbf"
 done
